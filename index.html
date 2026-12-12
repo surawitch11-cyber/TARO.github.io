@@ -16,7 +16,6 @@
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
     body { margin: 0; background: var(--bg); color: #1f2937; }
 
-    /* แถบเมนูด้านบน */
     header {
       background: linear-gradient(90deg, #78350f, #d97706);
       color: #fff;
@@ -72,7 +71,6 @@
     .btn-green:hover { background: #047857; }
     .btn-blue { background: #2563eb; }
 
-    /* หน้าจอโหลดบันทึกลง Google Sheets */
     #savingModal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -85,7 +83,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* เวทีฉิ่งฉับแอนิเมชัน + กล้องตรงกลาง */
     .arena-stage {
       background: linear-gradient(180deg, #fef3c7, #fde68a);
       border: 3px solid #d97706;
@@ -96,10 +93,10 @@
       align-items: center;
     }
 
-    /* กล่องแอนิเมชันฉิ่งฉับอัตโนมัติด้านบน */
+    /* แอนิเมชันฉิ่งฉับอัตโนมัติด้านบน */
     .auto-ching-box {
-      width: 280px;
-      height: 130px;
+      width: 290px;
+      height: 135px;
       background: #ffffff;
       border: 3px solid #b45309;
       border-radius: 14px;
@@ -114,7 +111,7 @@
       display: flex;
       align-items: center;
       gap: 44px;
-      transition: all 0.12s ease;
+      transition: all 0.1s ease;
     }
     .cymbal-disc {
       width: 58px;
@@ -142,7 +139,7 @@
       color: #b45309;
     }
 
-    /* กรอบสี่เหลี่ยมตรงกลางแสดงใบหน้าผู้เล่น + ฉิ่ง */
+    /* กรอบสี่เหลี่ยมตรงกลางแสดงเฉพาะหน้ากล้องผู้เล่น (ไม่มีรูปฉิ่งหรือข้อความกวนใจ) */
     .player-cam-frame {
       width: 340px;
       height: 250px;
@@ -161,41 +158,27 @@
       object-fit: cover;
       transform: scaleX(-1);
     }
-    .cam-ching-badge {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.92);
-      color: #78350f;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 14px;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
 
     .hud-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       justify-content: center;
       margin-bottom: 16px;
     }
     .hud-pill {
       background: #fff;
       border: 2px solid #f59e0b;
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 12px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
     }
 
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: center; }
     th { background: #fef3c7; }
-    tr.highlight-beat { background: #fde68a; font-weight: 700; }
+    tr.active-order { background: #fde68a; font-weight: 700; }
 
     #certCanvas {
       max-width: 100%;
@@ -296,22 +279,23 @@
     </div>
 
     <div class="card">
-      <h3>📖 กฎกติกาการแข่งขัน & ระบบ AI ช่วยสอน</h3>
+      <h3>📖 กฎกติกาการแข่งขัน & ระบบ AI สั่งจังหวะฉิ่งฉับ</h3>
       <ul>
         <li>จับเวลาแข่งขันรอบละ <strong>60 วินาที</strong></li>
-        <li>ระบบ AI จะขยับรูปฉิ่งฉับด้านบนแบบอัตโนมัติ (<strong>ติ๊ง / ฉิ่ง</strong> = ตีฉิ่งเสียงกังวาน, <strong>ตับ / ฉับ</strong> = ตีฉับประกบปิดเสียง)</li>
-        <li>ผู้เล่นสามารถ <strong>ตบมือผ่านไมโครโฟน</strong> หรือกดปุ่มตีฉิ่ง/ฉับให้ตรงกับจังหวะที่ AI สั่ง</li>
-        <li>ตีถูกจังหวะได้ <strong>+1 คะแนน</strong> | ตีผิดจังหวะโดน <strong>-1 คะแนน</strong></li>
-        <li>ทำคะแนนรวมถึง <strong>100 คะแนน</strong> รับรหัส <strong>OTP ทาง Gmail</strong> เพื่อเปิดดูและแชร์เกียรติบัตรพร้อมลายเซ็น <em>Surawit Siriruang</em></li>
+        <li>ระบบ AI จะสุ่มลำดับจังหวะแบบ <strong>Random</strong> และ<strong>เร็วขึ้น/ยากขึ้นเรื่อยๆ</strong></li>
+        <li>เปิดกล้องและเปิดไมค์เพื่อให้ AI รับฟังเสียงตีฉิ่ง/ตีฉับของคุณ (หรือกดปุ่มตีฉิ่ง/ตีฉับด้านล่างก็ได้)</li>
+        <li>ตีถูกจังหวะได้ <strong>+1 คะแนน</strong> เรื่อยๆ | ตีผิดจังหวะโดน <strong>-1 คะแนน</strong></li>
+        <li>ทำคะแนนถึง <strong>100 คะแนน</strong> หรือเมื่อสถานะเกียรติบัตรในชีตถูกตั้งเป็น <strong>ON</strong> ระบบจะส่ง <strong>รหัส OTP ทาง Gmail</strong> ให้ทันที</li>
       </ul>
       <button id="readyBtn" class="btn btn-green" onclick="startReadyMode()">🎬 พร้อม (เปิดกล้อง & เปิดไมค์เริ่มแข่งขัน)</button>
     </div>
 
     <div id="playArena" class="card hidden">
       <div class="hud-bar">
-        <div class="hud-pill">⏱️ เวลาที่เหลือ: <span id="timerText">60</span> วิ</div>
-        <div class="hud-pill">⭐ คะแนนรวม: <span id="scoreText">0</span></div>
-        <div class="hud-pill">🤖 AI สอนจังหวะ: <span id="aiCoachMsg">เตรียมพร้อม...</span></div>
+        <div class="hud-pill">⏱️ เวลา: <span id="timerText">60</span> วิ</div>
+        <div class="hud-pill">⭐ คะแนน: <span id="scoreText">0</span></div>
+        <div class="hud-pill">⚡ ระดับความเร็ว: <span id="levelText">1</span></div>
+        <div class="hud-pill">🤖 AI สั่ง: <span id="aiOrderNow">-</span></div>
       </div>
 
       <div class="arena-stage">
@@ -320,35 +304,33 @@
             <div class="cymbal-disc"></div>
             <div class="cymbal-disc"></div>
           </div>
-          <div class="auto-beat-label" id="autoBeatLabel">รอเริ่มจังหวะ AI</div>
+          <div class="auto-beat-label" id="autoBeatLabel">รอ AI สุ่มจังหวะ</div>
         </div>
 
+        <!-- กรอบสี่เหลี่ยมตรงกลางแสดงเฉพาะหน้ากล้องผู้เล่น -->
         <div class="player-cam-frame">
           <video id="webcamVideo" autoplay playsinline muted></video>
-          <div class="cam-ching-badge">🥁 ฉิ่งฉับพร้อมตี (ตบมือหรือกดปุ่มด้านล่าง!)</div>
         </div>
 
         <div style="margin-top:16px; display:flex; gap:14px;">
           <button class="btn" onclick="handlePlayerHit('CHING')">🔔 ตีฉิ่ง (ติ๊ง)</button>
-          <button class="btn" style="background:#92400e;" onclick="handlePlayerHit('CHAB')">👏 ตีฉับ (ตับ)</button>
+          <button class="btn" style="background:#92400e;" onclick="handlePlayerHit('CHAB')">🔔 ตีฉับ (ตับ)</button>
         </div>
       </div>
 
-      <h4>📋 ตารางจังหวะที่ระบบ AI สั่ง</h4>
+      <!-- ตารางระบบ AI สั่งแบบสุ่มต่อเนื่อง -->
+      <h4>📋 ตารางคำสั่งจังหวะจากระบบ AI (สุ่มจังหวะแบบ Random)</h4>
       <table>
         <thead>
           <tr>
-            <th>จังหวะที่</th>
-            <th>เสียงอัตโนมัติ</th>
-            <th>คำสั่งตี</th>
-            <th>คำแนะนำจาก AI</th>
+            <th>รอบที่</th>
+            <th>คำสั่งที่ AI สั่ง</th>
+            <th>เสียงที่ได้ยิน</th>
+            <th>ผลตรวจเสียง AI</th>
           </tr>
         </thead>
-        <tbody>
-          <tr id="beat-row-0"><td>1</td><td>ติ๊ง</td><td>ตีฉิ่ง</td><td>เปิดฉิ่งเสียงใส ตบมือ 1 ครั้ง</td></tr>
-          <tr id="beat-row-1"><td>2</td><td>ตับ</td><td>ตีฉับ</td><td>ประกบฉิ่งปิดเสียง ตบมือสั้น</td></tr>
-          <tr id="beat-row-2"><td>3</td><td>ฉิ่ง</td><td>ตีฉิ่ง</td><td>จังหวะยก เตรียมตบมือ</td></tr>
-          <tr id="beat-row-3"><td>4</td><td>ฉับ</td><td>ตีฉับ</td><td>จังหวะตก ตบมือลงจังหวะ</td></tr>
+        <tbody id="aiOrderTableBody">
+          <tr><td colspan="4">กำลังเริ่มคำสั่งจากระบบ AI...</td></tr>
         </tbody>
       </table>
     </div>
@@ -379,7 +361,7 @@
   <!-- หน้า 4: กรอกรหัส OTP รับเกียรติบัตร -->
   <div id="certPage" class="card hidden">
     <h2>📜 รับเกียรติบัตรรับรองความสามารถ (OTP ทาง Gmail)</h2>
-    <p>กรอกรหัส <strong>OTP 6 หลัก</strong> ที่ได้รับทาง Gmail เมื่อทำคะแนนได้ถึง <strong>100 คะแนน</strong></p>
+    <p>กรอกรหัส <strong>OTP 6 หลัก</strong> ที่ได้รับทาง Gmail เพื่อเปิดดูเกียรติบัตรที่มีลายเซ็น <strong>Surawit Siriruang</strong></p>
     <div style="display:flex; gap:10px; max-width:440px;">
       <input type="text" id="otpCodeInput" placeholder="กรอกรหัส OTP 6 หลัก" />
       <button class="btn btn-green" onclick="checkOtp()">ยืนยันรหัส OTP</button>
@@ -400,26 +382,20 @@
 </div>
 
 <script>
-  // เชื่อมต่อ Web App URL ของ Google Apps Script เรียบร้อยแล้ว
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzeHdIzhzeVv9fLbK2tC3r8bXV0biEjhaDgIQMO445XygHMjS1BcNNB6Lyn1m1xHopT_g/exec';
 
   let currentUser = null;
   let score = 0;
   let timeLeft = 60;
-  let beatInterval = null;
+  let beatTimeout = null;
   let countdownInterval = null;
-  let currentBeatIdx = -1;
-  let hitRegisteredThisBeat = false;
+  let currentTarget = null; // 'CHING' หรือ 'CHAB'
+  let hitDoneForCurrent = false;
   let audioCtx = null;
   let mediaStream = null;
-  let clapLock = false;
-
-  const BEAT_SEQUENCE = [
-    { type: 'CHING', text: 'ติ๊ง (ตีฉิ่ง)', coach: 'เสียงใสกังวาน ตบมือหรือกดตีฉิ่ง!' },
-    { type: 'CHAB',  text: 'ตับ (ตีฉับ)', coach: 'ประกบฉิ่งสั้นๆ ตบมือหรือกดตีฉับ!' },
-    { type: 'CHING', text: 'ฉิ่ง (ตีฉิ่ง)', coach: 'จังหวะยก ตบมือหรือกดตีฉิ่ง!' },
-    { type: 'CHAB',  text: 'ฉับ (ตีฉับ)', coach: 'จังหวะตก ตบมือหรือกดตีฉับ!' }
-  ];
+  let micCooldown = false;
+  let roundCounter = 0;
+  let orderHistory = [];
 
   const ageDropdown = document.getElementById('regAge');
   for (let age = 5; age <= 80; age++) {
@@ -489,7 +465,7 @@
       }
     } catch (err) {
       hideSaving();
-      alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบการ Deploy Web App เป็น Anyone');
+      alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้');
     }
   }
 
@@ -574,66 +550,93 @@
       document.getElementById('playArena').classList.remove('hidden');
       document.getElementById('readyBtn').disabled = true;
 
-      initMicClapDetection(mediaStream);
-      runGame60Seconds();
+      initMicCymbalListener(mediaStream);
+      runRandomDifficultyGame();
     } catch (err) {
       alert('กรุณากดอนุญาตเปิดกล้องและไมโครโฟนเพื่อเริ่มเล่นครับ');
     }
   }
 
-  function initMicClapDetection(stream) {
+  // เปิดไมค์ฟังเสียงฉิ่งฉับที่ผู้เล่นตี (จำแนกความถี่เสียงสูง = ฉิ่ง, เสียงกลาง/ต่ำ = ฉับ)
+  function initMicCymbalListener(stream) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const source = audioCtx.createMediaStreamSource(stream);
     const analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 512;
+    analyser.fftSize = 1024;
     source.connect(analyser);
-    const buffer = new Uint8Array(analyser.frequencyBinCount);
+    const freqData = new Uint8Array(analyser.frequencyBinCount);
 
-    function listen() {
+    function pollMic() {
       if (timeLeft <= 0) return;
-      analyser.getByteFrequencyData(buffer);
-      let total = 0;
-      for (let i = 0; i < buffer.length; i++) total += buffer[i];
-      const volume = total / buffer.length;
+      analyser.getByteFrequencyData(freqData);
 
-      if (volume > 52 && !clapLock) {
-        clapLock = true;
-        const targetBeat = currentBeatIdx >= 0 ? BEAT_SEQUENCE[currentBeatIdx].type : 'CHING';
-        handlePlayerHit(targetBeat);
-        setTimeout(() => { clapLock = false; }, 340);
+      // แบ่งย่านความถี่: โซนฉิ่ง (เสียงสูง) vs โซนฉับ (เสียงทึบ/กลาง)
+      let lowSum = 0, highSum = 0;
+      for (let i = 4; i < 40; i++) lowSum += freqData[i];
+      for (let i = 60; i < 220; i++) highSum += freqData[i];
+      const lowAvg = lowSum / 36;
+      const highAvg = highSum / 160;
+
+      if ((highAvg > 48 || lowAvg > 55) && !micCooldown) {
+        micCooldown = true;
+        const heardType = highAvg >= lowAvg ? 'CHING' : 'CHAB';
+        handlePlayerHit(heardType);
+        setTimeout(() => { micCooldown = false; }, 280);
       }
-      requestAnimationFrame(listen);
+      requestAnimationFrame(pollMic);
     }
-    listen();
+    pollMic();
   }
 
-  function runGame60Seconds() {
+  function runRandomDifficultyGame() {
     score = 0;
     timeLeft = 60;
+    roundCounter = 0;
+    orderHistory = [];
+
     document.getElementById('scoreText').textContent = score;
     document.getElementById('timerText').textContent = timeLeft;
+    document.getElementById('levelText').textContent = '1';
 
-    let step = 0;
-    beatInterval = setInterval(() => {
-      currentBeatIdx = step % BEAT_SEQUENCE.length;
-      hitRegisteredThisBeat = false;
-      const beat = BEAT_SEQUENCE[currentBeatIdx];
+    function scheduleNextRandomOrder() {
+      if (timeLeft <= 0) return;
+
+      // ยากขึ้นเรื่อยๆ ตามเวลาที่ผ่านไป (จาก ~850ms ลดลงจนเหลือ ~360ms)
+      const elapsed = 60 - timeLeft;
+      const level = Math.min(10, Math.floor(elapsed / 6) + 1);
+      document.getElementById('levelText').textContent = level;
+      const delayMs = Math.max(360, 860 - (level - 1) * 55);
+
+      // สุ่มคำสั่งแบบ Random แท้ๆ (ไม่มีรูปแบบซ้ำตายตัว)
+      const isChing = Math.random() < 0.5;
+      currentTarget = isChing ? 'CHING' : 'CHAB';
+      hitDoneForCurrent = false;
+      roundCounter++;
+
+      const labelText = isChing ? 'ตีฉิ่ง (ติ๊ง)' : 'ตีฉับ (ตับ)';
+      document.getElementById('autoBeatLabel').textContent = labelText;
+      document.getElementById('aiOrderNow').textContent = labelText;
 
       const animEl = document.getElementById('cymbalAnim');
       animEl.classList.remove('anim-ching', 'anim-chab');
       void animEl.offsetWidth;
-      animEl.classList.add(beat.type === 'CHING' ? 'anim-ching' : 'anim-chab');
+      animEl.classList.add(isChing ? 'anim-ching' : 'anim-chab');
 
-      document.getElementById('autoBeatLabel').textContent = beat.text;
-      document.getElementById('aiCoachMsg').textContent = beat.coach;
+      playCymbalAudio(currentTarget);
 
-      for (let i = 0; i < 4; i++) {
-        document.getElementById('beat-row-' + i).classList.toggle('highlight-beat', i === currentBeatIdx);
-      }
+      orderHistory.unshift({
+        round: roundCounter,
+        orderText: labelText,
+        heardText: 'กำลังฟัง...',
+        resultText: 'รอตี'
+      });
+      if (orderHistory.length > 8) orderHistory.pop();
+      renderOrderTable();
 
-      playCymbalAudio(beat.type);
-      step++;
-    }, 540);
+      beatTimeout = setTimeout(scheduleNextRandomOrder, delayMs);
+    }
+
+    scheduleNextRandomOrder();
 
     countdownInterval = setInterval(() => {
       timeLeft--;
@@ -644,24 +647,44 @@
     }, 1000);
   }
 
-  function handlePlayerHit(type) {
-    if (timeLeft <= 0 || currentBeatIdx < 0) return;
-    playCymbalAudio(type);
+  function renderOrderTable() {
+    const tbody = document.getElementById('aiOrderTableBody');
+    tbody.innerHTML = orderHistory.map((item, idx) => `
+      <tr class="${idx === 0 ? 'active-order' : ''}">
+        <td>#${item.round}</td>
+        <td>${item.orderText}</td>
+        <td>${item.heardText}</td>
+        <td>${item.resultText}</td>
+      </tr>
+    `).join('');
+  }
 
-    const expectedType = BEAT_SEQUENCE[currentBeatIdx].type;
-    if (!hitRegisteredThisBeat && type === expectedType) {
+  function handlePlayerHit(actionType) {
+    if (timeLeft <= 0 || !currentTarget) return;
+    playCymbalAudio(actionType);
+
+    const heardLabel = actionType === 'CHING' ? 'เสียงฉิ่ง (ติ๊ง)' : 'เสียงฉับ (ตับ)';
+    let resultMsg = '';
+
+    if (!hitDoneForCurrent && actionType === currentTarget) {
       score += 1;
-      hitRegisteredThisBeat = true;
-      document.getElementById('aiCoachMsg').textContent = 'ตรงจังหวะ! +1 คะแนน';
+      hitDoneForCurrent = true;
+      resultMsg = '✅ ถูกจังหวะ (+1)';
     } else {
       score -= 1;
-      document.getElementById('aiCoachMsg').textContent = 'ผิดจังหวะ! -1 คะแนน';
+      resultMsg = '❌ ผิดจังหวะ (-1)';
     }
+
     document.getElementById('scoreText').textContent = score;
+    if (orderHistory.length > 0) {
+      orderHistory[0].heardText = heardLabel;
+      orderHistory[0].resultText = resultMsg;
+      renderOrderTable();
+    }
   }
 
   async function finishGame() {
-    clearInterval(beatInterval);
+    clearTimeout(beatTimeout);
     clearInterval(countdownInterval);
     if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
     document.getElementById('readyBtn').disabled = false;
@@ -684,7 +707,7 @@
 
       let summary = `จบการแข่งขัน 60 วินาที!\nคะแนนรวมของคุณ: ${score} คะแนน\nเหรียญที่ได้รับ: ${data.coinsEarned} เหรียญ`;
       if (data.otpSent) {
-        summary += '\n\n🎉 ยินดีด้วย! คะแนนถึง 100 คะแนน ระบบส่งรหัส OTP สำหรับรับเกียรติบัตรไปยัง Gmail ของคุณเรียบร้อยแล้ว!';
+        summary += '\n\n🎉 คะแนนถึง 100 คะแนน! ระบบส่งรหัส OTP เกียรติบัตรไปยัง Gmail ของคุณแล้ว!';
       }
       alert(summary);
     } catch (err) {
