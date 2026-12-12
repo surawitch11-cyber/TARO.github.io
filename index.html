@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฉิ่งฉับ Rhythm AI - เกมฝึกตีฉิ่งอัจฉริยะ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #92400e;
+      --gold: #f59e0b;
+      --bg: #fffbeb;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1f2937; }
+
+    /* แถบเมนูด้านบน */
+    header {
+      background: linear-gradient(90deg, #78350f, #d97706);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+    .nav-bar button {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: 6px;
+      transition: 0.2s;
+    }
+    .nav-bar button.active, .nav-bar button:hover {
+      background: #fff;
+      color: #78350f;
+    }
+
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 14px; border: 1px solid #d1d5db;
+      border-radius: 10px; font-size: 15px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none;
+      padding: 12px 22px; border-radius: 10px; font-size: 16px;
+      font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-green { background: #059669; }
+    .btn-green:hover { background: #047857; }
+    .btn-blue { background: #2563eb; }
+
+    /* หน้าจอโหลดบันทึกลง Google Sheets */
+    #savingModal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      color: #fff; z-index: 9999; font-size: 20px; text-align: center;
+    }
+    .loader {
+      width: 54px; height: 54px; border: 6px solid #fff;
+      border-top-color: #fbbf24; border-radius: 50%;
+      animation: spin 0.9s linear infinite; margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* เวทีฉิ่งฉับแอนิเมชัน + กล้องตรงกลาง */
+    .arena-stage {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border: 3px solid #d97706;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* กล่องแอนิเมชันฉิ่งฉับอัตโนมัติด้านบน */
+    .auto-ching-box {
+      width: 280px;
+      height: 130px;
+      background: #ffffff;
+      border: 3px solid #b45309;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .cymbal-pair {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      transition: all 0.12s ease;
+    }
+    .cymbal-disc {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 65%, #92400e 100%);
+      border: 3px solid #78350f;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    }
+    .cymbal-disc::after {
+      content: '';
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 2px solid #78350f;
+    }
+    .cymbal-pair.anim-ching { gap: 14px; transform: scale(1.15) rotate(-6deg); }
+    .cymbal-pair.anim-chab { gap: 0px; transform: scale(0.95) rotate(4deg); }
+
+    .auto-beat-label {
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #b45309;
+    }
+
+    /* กรอบสี่เหลี่ยมตรงกลางแสดงใบหน้าผู้เล่น + ฉิ่ง */
+    .player-cam-frame {
+      width: 340px;
+      height: 250px;
+      background: #111827;
+      border: 4px solid #92400e;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .player-cam-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .cam-ching-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      color: #78350f;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .hud-pill {
+      background: #fff;
+      border: 2px solid #f59e0b;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: center; }
+    th { background: #fef3c7; }
+    tr.highlight-beat { background: #fde68a; font-weight: 700; }
+
+    #certCanvas {
+      max-width: 100%;
+      border: 3px solid #d97706;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+    .share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+<div id="savingModal" class="hidden">
+  <div class="loader"></div>
+  <div id="savingMessage">กำลังบันทึกลง Google Sheets...</div>
+</div>
+
+<header>
+  <div style="font-size:20px; font-weight:700;">🥁 ฉิ่งฉับ Rhythm AI</div>
+  <div class="nav-bar hidden" id="topNavbar">
+    <button id="navGame" class="active" onclick="showPage('game')">🎮 เวทีตีฉิ่ง AI</button>
+    <button id="navLeaderboard" onclick="showPage('leaderboard')">🏆 แดชบอร์ดลีดเดอร์บอร์ด</button>
+    <button id="navCert" onclick="showPage('cert')">📜 รับเกียรติบัตร (OTP)</button>
+    <button onclick="location.reload()">ออกจากระบบ</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- หน้า 1: ลงทะเบียนสร้างบัญชี / เข้าสู่ระบบ -->
+  <div id="authPage" class="card">
+    <div style="display:flex; gap:10px; margin-bottom:20px;">
+      <button class="btn" onclick="switchAuthTab('register')">ลงทะเบียนสร้างบัญชี</button>
+      <button class="btn" style="background:#4b5563;" onclick="switchAuthTab('login')">เข้าสู่ระบบ</button>
+    </div>
+
+    <form id="registerForm" onsubmit="submitRegister(event)">
+      <h2>📝 ลงทะเบียนสร้างบัญชีผู้เข้าแข่งขัน</h2>
+      <div class="form-group">
+        <label>รูปโปรไฟล์</label>
+        <input type="file" id="regAvatar" accept="image/*" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ชื่อ</label>
+          <input type="text" id="regFirstName" required placeholder="กรอกชื่อจริง" />
+        </div>
+        <div class="form-group">
+          <label>นามสกุล</label>
+          <input type="text" id="regLastName" required placeholder="กรอกนามสกุล" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ชื่อเล่น</label>
+          <input type="text" id="regNickname" required placeholder="กรอกชื่อเล่น" />
+        </div>
+        <div class="form-group">
+          <label>อายุ</label>
+          <select id="regAge" required></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>อีเมล (Gmail สำหรับรับรหัส OTP เกียรติบัตร)</label>
+          <input type="email" id="regEmail" required placeholder="example@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" id="regPassword" required placeholder="ตั้งรหัสผ่าน" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-green">✅ ยืนยันตัวตน</button>
+    </form>
+
+    <form id="loginForm" class="hidden" onsubmit="submitLogin(event)">
+      <h2>🔑 เข้าสู่ระบบ</h2>
+      <div class="form-group">
+        <label>อีเมล</label>
+        <input type="email" id="loginEmail" required />
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="loginPassword" required />
+      </div>
+      <button type="submit" class="btn">เข้าสู่ระบบ</button>
+    </form>
+  </div>
+
+  <!-- หน้า 2: หน้าหลักเกมฉิ่งฉับ AI -->
+  <div id="gamePage" class="hidden">
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <img id="displayAvatar" src="https://via.placeholder.com/68" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:3px solid #d97706;" />
+      <div>
+        <h3 style="margin:0;" id="displayFullName">ผู้เข้าแข่งขัน</h3>
+        <div style="color:#6b7280;" id="displayMeta"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📖 กฎกติกาการแข่งขัน & ระบบ AI ช่วยสอน</h3>
+      <ul>
+        <li>จับเวลาแข่งขันรอบละ <strong>60 วินาที</strong></li>
+        <li>ระบบ AI จะขยับรูปฉิ่งฉับด้านบนแบบอัตโนมัติ (<strong>ติ๊ง / ฉิ่ง</strong> = ตีฉิ่งเสียงกังวาน, <strong>ตับ / ฉับ</strong> = ตีฉับประกบปิดเสียง)</li>
+        <li>ผู้เล่นสามารถ <strong>ตบมือผ่านไมโครโฟน</strong> หรือกดปุ่มตีฉิ่ง/ฉับให้ตรงกับจังหวะที่ AI สั่ง</li>
+        <li>ตีถูกจังหวะได้ <strong>+1 คะแนน</strong> | ตีผิดจังหวะโดน <strong>-1 คะแนน</strong></li>
+        <li>ทำคะแนนรวมถึง <strong>100 คะแนน</strong> รับรหัส <strong>OTP ทาง Gmail</strong> เพื่อเปิดดูและแชร์เกียรติบัตรพร้อมลายเซ็น <em>Surawit Siriruang</em></li>
+      </ul>
+      <button id="readyBtn" class="btn btn-green" onclick="startReadyMode()">🎬 พร้อม (เปิดกล้อง & เปิดไมค์เริ่มแข่งขัน)</button>
+    </div>
+
+    <div id="playArena" class="card hidden">
+      <div class="hud-bar">
+        <div class="hud-pill">⏱️ เวลาที่เหลือ: <span id="timerText">60</span> วิ</div>
+        <div class="hud-pill">⭐ คะแนนรวม: <span id="scoreText">0</span></div>
+        <div class="hud-pill">🤖 AI สอนจังหวะ: <span id="aiCoachMsg">เตรียมพร้อม...</span></div>
+      </div>
+
+      <div class="arena-stage">
+        <div class="auto-ching-box">
+          <div class="cymbal-pair" id="cymbalAnim">
+            <div class="cymbal-disc"></div>
+            <div class="cymbal-disc"></div>
+          </div>
+          <div class="auto-beat-label" id="autoBeatLabel">รอเริ่มจังหวะ AI</div>
+        </div>
+
+        <div class="player-cam-frame">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <div class="cam-ching-badge">🥁 ฉิ่งฉับพร้อมตี (ตบมือหรือกดปุ่มด้านล่าง!)</div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:14px;">
+          <button class="btn" onclick="handlePlayerHit('CHING')">🔔 ตีฉิ่ง (ติ๊ง)</button>
+          <button class="btn" style="background:#92400e;" onclick="handlePlayerHit('CHAB')">👏 ตีฉับ (ตับ)</button>
+        </div>
+      </div>
+
+      <h4>📋 ตารางจังหวะที่ระบบ AI สั่ง</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>จังหวะที่</th>
+            <th>เสียงอัตโนมัติ</th>
+            <th>คำสั่งตี</th>
+            <th>คำแนะนำจาก AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="beat-row-0"><td>1</td><td>ติ๊ง</td><td>ตีฉิ่ง</td><td>เปิดฉิ่งเสียงใส ตบมือ 1 ครั้ง</td></tr>
+          <tr id="beat-row-1"><td>2</td><td>ตับ</td><td>ตีฉับ</td><td>ประกบฉิ่งปิดเสียง ตบมือสั้น</td></tr>
+          <tr id="beat-row-2"><td>3</td><td>ฉิ่ง</td><td>ตีฉิ่ง</td><td>จังหวะยก เตรียมตบมือ</td></tr>
+          <tr id="beat-row-3"><td>4</td><td>ฉับ</td><td>ตีฉับ</td><td>จังหวะตก ตบมือลงจังหวะ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- หน้า 3: แดชบอร์ดลีดเดอร์บอร์ด -->
+  <div id="leaderboardPage" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>🏆 แดชบอร์ดลีดเดอร์บอร์ด</h2>
+      <button class="btn" onclick="fetchLeaderboard()">🔄 อัปเดตข้อมูลล่าสุด</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>อันดับ</th>
+          <th>ชื่อ-นามสกุล</th>
+          <th>ชื่อเล่น</th>
+          <th>คะแนนรวม</th>
+          <th>เหรียญรางวัล</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardTableBody">
+        <tr><td colspan="5">ยังไม่มีข้อมูลในลีดเดอร์บอร์ด</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- หน้า 4: กรอกรหัส OTP รับเกียรติบัตร -->
+  <div id="certPage" class="card hidden">
+    <h2>📜 รับเกียรติบัตรรับรองความสามารถ (OTP ทาง Gmail)</h2>
+    <p>กรอกรหัส <strong>OTP 6 หลัก</strong> ที่ได้รับทาง Gmail เมื่อทำคะแนนได้ถึง <strong>100 คะแนน</strong></p>
+    <div style="display:flex; gap:10px; max-width:440px;">
+      <input type="text" id="otpCodeInput" placeholder="กรอกรหัส OTP 6 หลัก" />
+      <button class="btn btn-green" onclick="checkOtp()">ยืนยันรหัส OTP</button>
+    </div>
+
+    <div id="certPreviewArea" class="hidden">
+      <canvas id="certCanvas" width="840" height="580"></canvas>
+      <div class="share-row">
+        <button class="btn btn-green" onclick="downloadCertificate()">💾 คัดลอก / บันทึกลงเครื่อง</button>
+        <button class="btn btn-blue" onclick="shareToSocial('facebook')">แชร์ Facebook</button>
+        <button class="btn" style="background:#06c755;" onclick="shareToSocial('line')">แชร์ Line</button>
+        <button class="btn" style="background:#e1306c;" onclick="shareToSocial('ig')">แชร์ IG</button>
+        <button class="btn" style="background:#111827;" onclick="shareToSocial('tiktok')">แชร์ TikTok</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // เชื่อมต่อ Web App URL ของ Google Apps Script เรียบร้อยแล้ว
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzeHdIzhzeVv9fLbK2tC3r8bXV0biEjhaDgIQMO445XygHMjS1BcNNB6Lyn1m1xHopT_g/exec';
+
+  let currentUser = null;
+  let score = 0;
+  let timeLeft = 60;
+  let beatInterval = null;
+  let countdownInterval = null;
+  let currentBeatIdx = -1;
+  let hitRegisteredThisBeat = false;
+  let audioCtx = null;
+  let mediaStream = null;
+  let clapLock = false;
+
+  const BEAT_SEQUENCE = [
+    { type: 'CHING', text: 'ติ๊ง (ตีฉิ่ง)', coach: 'เสียงใสกังวาน ตบมือหรือกดตีฉิ่ง!' },
+    { type: 'CHAB',  text: 'ตับ (ตีฉับ)', coach: 'ประกบฉิ่งสั้นๆ ตบมือหรือกดตีฉับ!' },
+    { type: 'CHING', text: 'ฉิ่ง (ตีฉิ่ง)', coach: 'จังหวะยก ตบมือหรือกดตีฉิ่ง!' },
+    { type: 'CHAB',  text: 'ฉับ (ตีฉับ)', coach: 'จังหวะตก ตบมือหรือกดตีฉับ!' }
+  ];
+
+  const ageDropdown = document.getElementById('regAge');
+  for (let age = 5; age <= 80; age++) {
+    const option = document.createElement('option');
+    option.value = age;
+    option.textContent = age + ' ปี';
+    if (age === 15) option.selected = true;
+    ageDropdown.appendChild(option);
+  }
+
+  function showSaving(msg) {
+    document.getElementById('savingMessage').textContent = msg;
+    document.getElementById('savingModal').classList.remove('hidden');
+  }
+  function hideSaving() {
+    document.getElementById('savingModal').classList.add('hidden');
+  }
+
+  function switchAuthTab(tab) {
+    document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve('');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 120; canvas.height = 120;
+          canvas.getContext('2d').drawImage(img, 0, 0, 120, 120);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function submitRegister(e) {
+    e.preventDefault();
+    showSaving('กำลังบันทึกลง Google Sheets...');
+    const file = document.getElementById('regAvatar').files[0];
+    const profilePic = await compressImage(file);
+
+    const payload = {
+      action: 'register',
+      firstName: document.getElementById('regFirstName').value,
+      lastName: document.getElementById('regLastName').value,
+      nickname: document.getElementById('regNickname').value,
+      age: document.getElementById('regAge').value,
+      email: document.getElementById('regEmail').value,
+      password: document.getElementById('regPassword').value,
+      profilePic
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const data = await res.json();
+      hideSaving();
+      if (data.status === 'success') {
+        enterWebsite(data.user);
+      } else {
+        alert(data.message);
+      }
+    } catch (err) {
+      hideSaving();
+      alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบการ Deploy Web App เป็น Anyone');
+    }
+  }
+
+  async function submitLogin(e) {
+    e.preventDefault();
+    showSaving('กำลังเข้าสู่ระบบ...');
+    const payload = {
+      action: 'login',
+      email: document.getElementById('loginEmail').value,
+      password: document.getElementById('loginPassword').value
+    };
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const data = await res.json();
+      hideSaving();
+      if (data.status === 'success') {
+        enterWebsite(data.user);
+      } else {
+        alert(data.message);
+      }
+    } catch (err) {
+      hideSaving();
+      alert('เข้าสู่ระบบไม่สำเร็จ');
+    }
+  }
+
+  function enterWebsite(user) {
+    currentUser = user;
+    document.getElementById('authPage').classList.add('hidden');
+    document.getElementById('topNavbar').classList.remove('hidden');
+    document.getElementById('displayFullName').textContent = `${user.firstName} ${user.lastName} (${user.nickname})`;
+    document.getElementById('displayMeta').textContent = `อายุ ${user.age} ปี | Gmail: ${user.email}`;
+    if (user.profilePic) document.getElementById('displayAvatar').src = user.profilePic;
+    showPage('game');
+  }
+
+  function showPage(page) {
+    ['gamePage', 'leaderboardPage', 'certPage'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['navGame', 'navLeaderboard', 'navCert'].forEach(id => document.getElementById(id).classList.remove('active'));
+
+    if (page === 'game') {
+      document.getElementById('gamePage').classList.remove('hidden');
+      document.getElementById('navGame').classList.add('active');
+    } else if (page === 'leaderboard') {
+      document.getElementById('leaderboardPage').classList.remove('hidden');
+      document.getElementById('navLeaderboard').classList.add('active');
+      fetchLeaderboard();
+    } else if (page === 'cert') {
+      document.getElementById('certPage').classList.remove('hidden');
+      document.getElementById('navCert').classList.add('active');
+    }
+  }
+
+  function playCymbalAudio(type) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'CHING') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2450, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.65);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.65);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.12);
+    }
+  }
+
+  async function startReadyMode() {
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      document.getElementById('webcamVideo').srcObject = mediaStream;
+      document.getElementById('playArena').classList.remove('hidden');
+      document.getElementById('readyBtn').disabled = true;
+
+      initMicClapDetection(mediaStream);
+      runGame60Seconds();
+    } catch (err) {
+      alert('กรุณากดอนุญาตเปิดกล้องและไมโครโฟนเพื่อเริ่มเล่นครับ');
+    }
+  }
+
+  function initMicClapDetection(stream) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    source.connect(analyser);
+    const buffer = new Uint8Array(analyser.frequencyBinCount);
+
+    function listen() {
+      if (timeLeft <= 0) return;
+      analyser.getByteFrequencyData(buffer);
+      let total = 0;
+      for (let i = 0; i < buffer.length; i++) total += buffer[i];
+      const volume = total / buffer.length;
+
+      if (volume > 52 && !clapLock) {
+        clapLock = true;
+        const targetBeat = currentBeatIdx >= 0 ? BEAT_SEQUENCE[currentBeatIdx].type : 'CHING';
+        handlePlayerHit(targetBeat);
+        setTimeout(() => { clapLock = false; }, 340);
+      }
+      requestAnimationFrame(listen);
+    }
+    listen();
+  }
+
+  function runGame60Seconds() {
+    score = 0;
+    timeLeft = 60;
+    document.getElementById('scoreText').textContent = score;
+    document.getElementById('timerText').textContent = timeLeft;
+
+    let step = 0;
+    beatInterval = setInterval(() => {
+      currentBeatIdx = step % BEAT_SEQUENCE.length;
+      hitRegisteredThisBeat = false;
+      const beat = BEAT_SEQUENCE[currentBeatIdx];
+
+      const animEl = document.getElementById('cymbalAnim');
+      animEl.classList.remove('anim-ching', 'anim-chab');
+      void animEl.offsetWidth;
+      animEl.classList.add(beat.type === 'CHING' ? 'anim-ching' : 'anim-chab');
+
+      document.getElementById('autoBeatLabel').textContent = beat.text;
+      document.getElementById('aiCoachMsg').textContent = beat.coach;
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('beat-row-' + i).classList.toggle('highlight-beat', i === currentBeatIdx);
+      }
+
+      playCymbalAudio(beat.type);
+      step++;
+    }, 540);
+
+    countdownInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timerText').textContent = timeLeft;
+      if (timeLeft <= 0) {
+        finishGame();
+      }
+    }, 1000);
+  }
+
+  function handlePlayerHit(type) {
+    if (timeLeft <= 0 || currentBeatIdx < 0) return;
+    playCymbalAudio(type);
+
+    const expectedType = BEAT_SEQUENCE[currentBeatIdx].type;
+    if (!hitRegisteredThisBeat && type === expectedType) {
+      score += 1;
+      hitRegisteredThisBeat = true;
+      document.getElementById('aiCoachMsg').textContent = 'ตรงจังหวะ! +1 คะแนน';
+    } else {
+      score -= 1;
+      document.getElementById('aiCoachMsg').textContent = 'ผิดจังหวะ! -1 คะแนน';
+    }
+    document.getElementById('scoreText').textContent = score;
+  }
+
+  async function finishGame() {
+    clearInterval(beatInterval);
+    clearInterval(countdownInterval);
+    if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+    document.getElementById('readyBtn').disabled = false;
+
+    showSaving('หมดเวลา 60 วินาที! กำลังบันทึกคะแนนรวมลง Google Sheets...');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'submitScore',
+          email: currentUser.email,
+          firstName: currentUser.firstName,
+          lastName: currentUser.lastName,
+          nickname: currentUser.nickname,
+          score: score
+        })
+      });
+      const data = await res.json();
+      hideSaving();
+
+      let summary = `จบการแข่งขัน 60 วินาที!\nคะแนนรวมของคุณ: ${score} คะแนน\nเหรียญที่ได้รับ: ${data.coinsEarned} เหรียญ`;
+      if (data.otpSent) {
+        summary += '\n\n🎉 ยินดีด้วย! คะแนนถึง 100 คะแนน ระบบส่งรหัส OTP สำหรับรับเกียรติบัตรไปยัง Gmail ของคุณเรียบร้อยแล้ว!';
+      }
+      alert(summary);
+    } catch (err) {
+      hideSaving();
+      alert('ส่งคะแนนไม่สำเร็จ');
+    }
+  }
+
+  async function fetchLeaderboard() {
+    const tbody = document.getElementById('leaderboardTableBody');
+    tbody.innerHTML = '<tr><td colspan="5">กำลังโหลดข้อมูลจาก Google Sheets...</td></tr>';
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getLeaderboard`);
+      const data = await res.json();
+      if (!data.list || data.list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">ยังไม่มีรายชื่อในลีดเดอร์บอร์ด (สถานะในชีตยังเป็น OFF)</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.list.map(row => {
+        let rankBadge = row.rankText || '-';
+        if (row.rankText === '1') rankBadge = '🏆 อันดับ 1';
+        else if (row.rankText === '2') rankBadge = '🥈 อันดับ 2';
+        else if (row.rankText === '3') rankBadge = '🥉 อันดับ 3';
+        else if (row.rankText !== '') rankBadge = '🏅 อันดับ ' + row.rankText;
+
+        return `
+          <tr>
+            <td><strong>${rankBadge}</strong></td>
+            <td>${row.fullName}</td>
+            <td>${row.nickname}</td>
+            <td><strong>${row.score}</strong></td>
+            <td>🪙 ${row.coins} เหรียญ</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="5">โหลดข้อมูลลีดเดอร์บอร์ดไม่สำเร็จ</td></tr>';
+    }
+  }
+
+  async function checkOtp() {
+    const otp = document.getElementById('otpCodeInput').value.trim();
+    if (!otp) return alert('กรุณากรอกรหัส OTP');
+
+    showSaving('กำลังตรวจสอบรหัส OTP...');
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'verifyOTP',
+          email: currentUser.email,
+          otp: otp
+        })
+      });
+      const data = await res.json();
+      hideSaving();
+      if (data.status === 'success') {
+        document.getElementById('certPreviewArea').classList.remove('hidden');
+        renderCertificate(data.fullName, data.nickname, data.score);
+      } else {
+        alert(data.message);
+      }
+    } catch (err) {
+      hideSaving();
+      alert('เกิดข้อผิดพลาดในการตรวจสอบ OTP');
+    }
+  }
+
+  function renderCertificate(fullName, nickname, totalScore) {
+    const canvas = document.getElementById('certCanvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#fffbeb';
+    ctx.fillRect(0, 0, 840, 580);
+
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 16;
+    ctx.strokeRect(20, 20, 800, 540);
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, 768, 508);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 36px Prompt, sans-serif';
+    ctx.fillText('เกียรติบัตรรับรองความสามารถ', 420, 115);
+
+    ctx.fillStyle = '#374151';
+    ctx.font = '20px Prompt, sans-serif';
+    ctx.fillText('ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า', 420, 175);
+
+    ctx.fillStyle = '#b45309';
+    ctx.font = 'bold 34px Prompt, sans-serif';
+    ctx.fillText(`${fullName} (${nickname})`, 420, 235);
+
+    ctx.fillStyle = '#1f2937';
+    ctx.font = '20px Prompt, sans-serif';
+    ctx.fillText('ได้ผ่านการทดสอบทักษะจังหวะดนตรีไทย "ฉิ่งฉับ Rhythm AI"', 420, 295);
+    ctx.fillText(`ทำคะแนนรวมได้ ${totalScore} คะแนน อยู่ในเกณฑ์ดีเยี่ยม`, 420, 335);
+
+    ctx.strokeStyle = '#1d4ed8';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(320, 425);
+    ctx.bezierCurveTo(350, 380, 375, 445, 410, 405);
+    ctx.bezierCurveTo(440, 375, 465, 440, 520, 410);
+    ctx.stroke();
+
+    ctx.fillStyle = '#111827';
+    ctx.font = 'italic bold 22px Georgia, serif';
+    ctx.fillText('Surawit Siriruang', 420, 462);
+    ctx.font = '16px Prompt, sans-serif';
+    ctx.fillText('(ผู้รับรองการแข่งขัน ฉิ่งฉับ Rhythm AI)', 420, 492);
+  }
+
+  function downloadCertificate() {
+    const canvas = document.getElementById('certCanvas');
+    const a = document.createElement('a');
+    a.download = 'Certificate_ChingChab_Rhythm_AI.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  function shareToSocial(network) {
+    const shareText = encodeURIComponent(`ฉันได้รับเกียรติบัตร ฉิ่งฉับ Rhythm AI ด้วยคะแนน ${score} คะแนน!`);
+    const pageUrl = encodeURIComponent(window.location.href);
+
+    if (network === 'facebook') {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${pageUrl}&quote=${shareText}`, '_blank');
+    } else if (network === 'line') {
+      window.open(`https://social-plugins.line.me/lineit/share?url=${pageUrl}&text=${shareText}`, '_blank');
+    } else {
+      downloadCertificate();
+      alert(`บันทึกรูปเกียรติบัตรลงเครื่องแล้ว สามารถนำไปโพสต์แชร์ใน ${network.toUpperCase()} ได้ทันทีครับ!`);
+    }
+  }
+</script>
+</body>
+</html>
